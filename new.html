@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Show My Current Location</title>
+    <style>
+      #map {
+        height: 100vh;
+        width: 100%;
+      }
+      #status {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 12px;
+        border-radius: 5px;
+        font-family: Arial, sans-serif;
+        z-index: 5;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="status">Fetching your location...</div>
+    <div id="map"></div>
+
+    <script>
+      let map, infoWindow;
+
+      function initMap() {
+        const defaultPos = { lat: 20.5937, lng: 78.9629 };
+
+        map = new google.maps.Map(document.getElementById("map"), {
+          center: defaultPos,
+          zoom: 5,
+        });
+
+        infoWindow = new google.maps.InfoWindow();
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const pos = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+              };
+
+              new google.maps.Marker({
+                position: pos,
+                map: map,
+                title: "You are here!",
+              });
+
+              infoWindow.setPosition(pos);
+              infoWindow.setContent("You are here!");
+              infoWindow.open(map);
+              map.setCenter(pos);
+              map.setZoom(15);
+
+              document.getElementById("status").textContent =
+                "Latitude: " +
+                pos.lat.toFixed(5) +
+                ", Longitude: " +
+                pos.lng.toFixed(5);
+            },
+            () => handleError(true)
+          );
+        } else {
+          handleError(false);
+        }
+      }
+
+      function handleError(browserHasGeolocation) {
+        document.getElementById("status").textContent = browserHasGeolocation
+          ? "Error: Geolocation service failed."
+          : "Error: Browser does not support geolocation.";
+      }
+    </script>
+
+    <script>
+      (function loadGoogleMapsAPI() {
+        const script = document.createElement("script");
+        script.src = "https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY_HERE&callback=initMap&v=weekly";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      })();
+    </script>
+  </body>
+</html>
